@@ -83,8 +83,7 @@
       margin:clamp(14px,2.6svh,24px) auto 0;
       max-width:35ch;
     }
-    .crewLabel {margin:clamp(25px,5svh,45px) auto 13px;font-size:.68rem;color:var(--muted)}
-    .crewLabel::before,.crewLabel::after {width:clamp(52px,21vw,97px);background:linear-gradient(90deg,transparent,#e9bed279)}
+    #draw {margin-top:clamp(20px,4svh,38px)}
     .primary,.outline {
       display:flex;justify-content:center;align-items:center;gap:13px;
       border-radius:60px;width:min(100%,342px);min-height:clamp(54px,7.3svh,62px);
@@ -142,7 +141,6 @@
     @media (max-height:680px) {
       main {padding-top:max(16px,env(safe-area-inset-top));padding-bottom:max(16px,env(safe-area-inset-bottom))}
       .emblem {width:min(90%,40svh);margin-top:10px;margin-bottom:12px}
-      .crewLabel {margin-top:20px;margin-bottom:11px}
       .intro,.rules {margin-top:12px}
       .console {margin:14px auto;padding:18px 9px}
       .bottom {margin-top:10px}
@@ -246,12 +244,10 @@
         <p class="ask">Komm zu uns und sag</p>
         <p class="phrase">„Ich will trichtern!“</p>
         <p class="intro">Wir losen eine von fünf Challenges aus. Schaffst du es, uns zu schlagen?</p>
-        <p class="kicker crewLabel" id="crewLabel">Nur für die Crew</p>
-        <button id="draw" type="button" class="primary" aria-describedby="crewLabel">
+        <button id="draw" type="button" class="primary" hidden>
           Challenge ziehen
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12H21M14 5L21 12L14 19"/></svg>
         </button>
-        <noscript>Zum Auslosen bitte JavaScript aktivieren.</noscript>
       </section>
 
       <section id="game" class="scene" hidden aria-labelledby="gameTitle">
@@ -403,6 +399,8 @@
         ['guess', 'Schätzfrage', 'Gebt beide einen Tipp ab. Dann deckt ihr die Lösung auf. Wer näher dran ist, gewinnt.']
       ];
       let page = 'home';
+      const crewView = () => window.location.hash === '#crew';
+      show('draw',crewView());
       const bags = new Map();
       function drawIndex(group, length) {
         const key = 'ansbach.trichter.2627.' + group;
@@ -454,7 +452,7 @@
         focusPage('title');
       }
       function startGame() {
-        if (page !== 'home') return;
+        if (page !== 'home' || !crewView()) return;
         stopTimers();
         const [id,title,rules] = challenges[drawIndex('spiele', challenges.length)];
         page = id;
@@ -470,6 +468,10 @@
         show('game',true);
         focusPage('gameTitle');
       }
+      window.addEventListener('hashchange',()=>{
+        show('draw',crewView());
+        home();
+      });
       on('draw',startGame);
       on('homeButton',home);
 
